@@ -1,0 +1,95 @@
+{
+  "team_cfg_before": {},
+  "team_cfg_after": {
+    "coder_steps": 20,
+    "coder_turn_tokens": 150000,
+    "tester_steps": 10
+  },
+  "by_config": {
+    "team_r3_after": {
+      "tasks": 10,
+      "attempts": 10,
+      "pass@1": 0.9,
+      "pass@1_ci95": [
+        0.7,
+        1.0
+      ],
+      "tokens_per_attempt": 262601,
+      "tokens_per_solved": 291779,
+      "per_task": {
+        "deep_merge": "1/1",
+        "pages": "1/1",
+        "ratelimit": "1/1",
+        "resolver": "1/1",
+        "retry": "1/1",
+        "roman": "1/1",
+        "split": "1/1",
+        "table": "0/1",
+        "ttlcache": "1/1",
+        "units": "1/1"
+      },
+      "pass^1": 0.9,
+      "ends": {
+        "done": 9,
+        "out_of_budget": 1
+      }
+    },
+    "team_r3_before": {
+      "tasks": 10,
+      "attempts": 10,
+      "pass@1": 0.7,
+      "pass@1_ci95": [
+        0.4,
+        1.0
+      ],
+      "tokens_per_attempt": 316990,
+      "tokens_per_solved": 452844,
+      "per_task": {
+        "deep_merge": "1/1",
+        "pages": "1/1",
+        "ratelimit": "1/1",
+        "resolver": "0/1",
+        "retry": "1/1",
+        "roman": "1/1",
+        "split": "1/1",
+        "table": "0/1",
+        "ttlcache": "1/1",
+        "units": "0/1"
+      },
+      "pass^1": 0.7,
+      "ends": {
+        "done": 7,
+        "out_of_rounds": 1,
+        "out_of_budget": 2
+      }
+    }
+  },
+  "after_vs_before": {
+    "a": "team_r3_after",
+    "b": "team_r3_before",
+    "wins": [
+      "resolver",
+      "units"
+    ],
+    "losses": [],
+    "ties": [
+      "deep_merge",
+      "pages",
+      "ratelimit",
+      "retry",
+      "roman",
+      "split",
+      "table",
+      "ttlcache"
+    ],
+    "pass@1_diff": 0.2,
+    "pass@1_diff_ci95": [
+      0,
+      0.5
+    ],
+    "total_tokens": {
+      "team_r3_after": 2626010,
+      "team_r3_before": 3169905
+    }
+  }
+}

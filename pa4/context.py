@@ -32,7 +32,13 @@ def truncate_output(text: str, max_chars: int = 4000) -> str:
     max_chars // 2 characters, joined by the marker f"\\n[... {k} characters omitted ...]\\n", where k is the
     number of characters dropped. (Head and tail both matter: errors are often at the end.)
     """
-    raise NotImplementedError("TODO A3: truncate_output")
+    if len(text) <= max_chars:
+        return text
+    half_length = max_chars // 2
+    omitted_count = len(text) - 2 * half_length
+    head_text = text[:half_length]
+    tail_text = text[len(text) - half_length:] # Not text[-half_length:], which returns the whole text when half_length is 0.
+    return head_text + f"\n[... {omitted_count} characters omitted ...]\n" + tail_text
 
 
 def compact_history(messages: list[dict], max_tokens: int, count_fn=count_tokens) -> list[dict]:
@@ -50,4 +56,61 @@ def compact_history(messages: list[dict], max_tokens: int, count_fn=count_tokens
         called in them with counts (f"tools used: view_file x3, run_tests x1"). If a run_tests result was
         dropped, it also includes the first line of the latest one (f"last test result: {line}").
     """
-    raise NotImplementedError("TODO A3: compact_history")
+    if count_fn(messages) <= max_tokens:
+        return list(messages)
+
+    # The head is the leading system message(s) plus the first user message (the task).
+    head_end = 0
+    while head_end < len(messages) and messages[head_end].get("role") == "system":
+        head_end = head_end + 1
+    if head_end < len(messages) and messages[head_end].get("role") == "user":
+        head_end = head_end + 1
+    head = list(messages[:head_end])
+    rest = list(messages[head_end:])
+
+    # A tail may not start with a tool result: the API rejects a result without the call that asked for it.
+    allowed_starts = []
+    for index in range(len(rest)):
+        if rest[index].get("role") != "tool":
+            allowed_starts.append(index)
+    if not allowed_starts:
+        return head + rest
+
+    for tail_start in allowed_starts:
+        candidate = head + [_compaction_note(rest[:tail_start])] + rest[tail_start:]
+        if count_fn(candidate) <= max_tokens:
+            return candidate
+
+    latest_start = allowed_starts[len(allowed_starts) - 1] # Nothing fits, so keep as little as allowed.
+    return head + [_compaction_note(rest[:latest_start])] + rest[latest_start:]
+
+
+def _compaction_note(dropped: list[dict]) -> dict:
+    """The single user message that replaces the dropped messages."""
+    tool_counts = {}
+    tool_names_by_id = {}
+    for message in dropped:
+        for tool_call in message.get("tool_calls") or []:
+            function = tool_call.get("function", {})
+            name = function.get("name", "")
+            tool_counts[name] = tool_counts.get(name, 0) + 1
+            tool_names_by_id[tool_call.get("id")] = name
+
+    last_test_line = None
+    for message in dropped:
+        if message.get("role") != "tool":
+            continue
+        content = str(message.get("content") or "")
+        is_test_result = tool_names_by_id.get(message.get("tool_call_id")) == "run_tests"
+        if is_test_result or content.startswith("passed:"):
+            last_test_line = content.splitlines()[0] if content else "" # Later results overwrite earlier ones.
+
+    if tool_counts:
+        tool_text = ", ".join(f"{name} x{count}" for name, count in tool_counts.items())
+    else:
+        tool_text = "none"
+    note = f"{COMPACT_PREFIX} {len(dropped)} messages removed; tools used: {tool_text}"
+    if last_test_line is not None:
+        note = note + f"; last test result: {last_test_line}"
+    note = note + "]"
+    return {"role": "user", "content": note}

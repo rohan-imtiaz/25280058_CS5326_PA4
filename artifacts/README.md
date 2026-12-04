@@ -1,5 +1,22 @@
 # artifacts/
 
+## Contents of this folder
+
+| File or folder | Contents |
+|---|---|
+| `results.jsonl` | One row per attempt, 206 rows from 2 Kaggle commits (Run 1, then a continuation) |
+| `summary.json` | Per-configuration metrics and paired comparisons (R1, R2, R4, R5) |
+| `summary_r3.json` | R3 before and after comparison of the team design change |
+| `transcripts/` | 195 transcripts of the main and fault configurations, named `<config>__<task>__r<rep>.json` |
+| `r3_before/transcripts/` | 10 transcripts of the R3 "before" team (starter `TeamConfig`), kept apart because their names match the main team's |
+| `mast_audit.csv` | Hand-labelled MAST audit of 20 team transcripts (R6) |
+| `vllm.log` | Model server log of the last commit |
+
+One attempt (`solo_mcp/units/r2`) was deferred from the first commit to the second, so `results.jsonl` holds two rows
+for it: the deferral row and the finished row. The summaries use the finished row.
+
+## Format of the submission artifacts
+
 Put your submission artifacts here (see the handout, section "Submission"):
 
 - `results.jsonl`, `summary.json`, `transcripts/`: unzip `pa4_outputs.zip` (from your Kaggle run) into this folder.

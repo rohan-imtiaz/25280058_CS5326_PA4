@@ -30,13 +30,24 @@ from .tasks import fresh_copy
 def pass_at_k(n: int, c: int, k: int) -> float:
     """Unbiased pass@k for one task with c successes in n tries: 1 - C(n-c, k) / C(n, k).
     1.0 when n - c < k. Raise ValueError unless 0 <= c <= n and 1 <= k <= n."""
-    raise NotImplementedError("TODO B2: pass_at_k")
+    _check_counts(n, c, k)
+    # math.comb(n - c, k) is 0 when n - c < k, so this also gives 1 in that case.
+    return 1 - comb(n - c, k) / comb(n, k)
+
+
+def _check_counts(n: int, c: int, k: int) -> None:
+    """Raise ValueError unless 0 <= c <= n and 1 <= k <= n."""
+    if not (0 <= c <= n):
+        raise ValueError(f"need 0 <= c <= n, got n = {n}, c = {c}")
+    if not (1 <= k <= n):
+        raise ValueError(f"need 1 <= k <= n, got n = {n}, k = {k}")
 
 
 def pass_hat_k(n: int, c: int, k: int) -> float:
     """pass^k for one task: the probability that k tries drawn without replacement from the n all succeed,
     C(c, k) / C(n, k). Same ValueError rules as pass_at_k."""
-    raise NotImplementedError("TODO B2: pass_hat_k")
+    _check_counts(n, c, k)
+    return comb(c, k) / comb(n, k) # math.comb(c, k) is 0 when c < k.
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -90,7 +101,29 @@ def matched_budget_solo(task_root, task: str, llm_fn, token_budget: int, work_di
     budget is left. Return {"task", "solved" (any attempt solved), "attempts", "prompt_tokens",
     "completion_tokens" (totals over attempts), "records" (the run_agent records without their "messages")}.
     """
-    raise NotImplementedError("TODO B2: matched_budget_solo")
+    work_dir = Path(work_dir)
+    records = []
+    prompt_total = 0
+    completion_total = 0
+    solved = False
+    attempt_index = 0
+    while attempt_index < max_attempts:
+        budget_left = token_budget - prompt_total - completion_total
+        if budget_left <= 0:
+            break
+        attempt_dir = fresh_copy(task_root, task, work_dir / f"attempt_{attempt_index}")
+        options = dict(agent_kwargs)
+        options["max_tokens"] = budget_left # Overrides any max_tokens in agent_kwargs: the budget decides.
+        record = run_agent(attempt_dir, llm_fn, **options)
+        records.append({key: value for key, value in record.items() if key != "messages"})
+        prompt_total = prompt_total + record["prompt_tokens"]
+        completion_total = completion_total + record["completion_tokens"]
+        attempt_index = attempt_index + 1
+        if record["solved"]:
+            solved = True
+            break
+    return {"task": task, "solved": solved, "attempts": len(records), "prompt_tokens": prompt_total,
+            "completion_tokens": completion_total, "records": records}
 
 
 # ---------------------------------------------------------------------------------------------------------
