@@ -1,6 +1,6 @@
 # PA4: From Agent to Agent Team
 
-CS5326 Advanced Generative AI and Agents, Fall 2026, LUMS
+CS5326: Advanced Generative AI and Agents
 Student: Rohan Imtiaz, 2025-28-0058 (25280058)
 
 The full assignment is in `pa4_handout.pdf`. This file is the map of the repository: what was implemented, how it was
@@ -34,7 +34,7 @@ tested, how the results were produced and how the submission is built.
 ├── README.md                  This file
 ├── pa4_handout.pdf            Assignment handout
 ├── report_template.md         Report sections and tables (source of report.pdf)
-├── report.pdf                 Final report (to be added)
+├── report.pdf                 Final report
 ├── make_submission.py         Builds 25280058_pa4.zip for LMS
 ├── submission_adapter.py      Entry points the graders call (signatures unchanged)
 ├── requirements.txt           Pinned package versions
