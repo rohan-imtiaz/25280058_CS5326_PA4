@@ -182,4 +182,3 @@ The Coder and Tester are the Section A agent with their own prompts and tool set
 - Section A uses no agent frameworks: plain Python, the `openai` client (wrapped in `pa4/llm.py`) and the `mcp` SDK.
 - Section B uses LangGraph only, for the graph, checkpointing and interrupts in `pa4/team.py`.
 - A task's `tests/` folder is never read into the agent's context; the tools refuse it.
-- This repository is kept private.
